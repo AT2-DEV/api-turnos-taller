@@ -1,0 +1,4 @@
+# Excluye dependencias instaladas, configuración local y registros de npm.
+node_modules/
+.env
+npm-debug.log*

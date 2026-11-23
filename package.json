@@ -1,0 +1,19 @@
+{
+  "name": "api-turnos-taller",
+  "version": "1.0.0",
+  "description": "API REST por capas para los turnos de un taller automotriz. Taller final de Arquitectura Cliente/Servidor, CIAF.",
+  "private": true,
+  "main": "index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "author": "Alejandro Taborda Sepúlveda",
+  "dependencies": {
+    "express": "^4.22.1"
+  }
+}

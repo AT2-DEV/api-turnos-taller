@@ -1,0 +1,177 @@
+# Prueba los endpoints y sus validaciones con REST Client de Visual Studio Code.
+# Ejecutar en orden tras reiniciar npm start para conservar los ids esperados.
+@baseUrl = http://localhost:3000
+
+### 01. Lista inicial: 200; dos turnos con ids 1 y 2.
+GET {{baseUrl}}/api/turnos
+
+### 02. Turno 2: 200; totalPagar 292000 y porcentajeRecargo 46.
+GET {{baseUrl}}/api/turnos/2
+
+### 03. Id inexistente: 404.
+GET {{baseUrl}}/api/turnos/99
+
+### 04. Id no numérico: 404.
+GET {{baseUrl}}/api/turnos/abc
+
+### 05. Prioritario: 201; id 3, placa HJK456, totalPagar 511000.
+POST {{baseUrl}}/api/turnos
+Content-Type: application/json
+
+{
+  "cliente": "Andrés Ríos",
+  "placa": "hjk456",
+  "vehiculo": "Mazda 3 2020",
+  "servicio": "Sincronización",
+  "fechaHora": "2026-11-27T09:00",
+  "precioBase": 350000,
+  "prioritario": true
+}
+
+### 06. Sin prioritario: 201; id 4, placa LMN234, totalPagar 90000, prioritario false.
+POST {{baseUrl}}/api/turnos
+Content-Type: application/json
+
+{
+  "cliente": "María Torres",
+  "placa": " lmn234 ",
+  "vehiculo": "Kia Picanto 2022",
+  "servicio": "Alineación y balanceo",
+  "fechaHora": "2026-11-27T11:00",
+  "precioBase": 90000
+}
+
+### 07. Inválido: 400; cuatro detalles (placa, vehiculo, precioBase, prioritario).
+POST {{baseUrl}}/api/turnos
+Content-Type: application/json
+
+{
+  "cliente": "Pedro Pérez",
+  "servicio": "Diagnóstico",
+  "fechaHora": "2026-11-27T08:30",
+  "precioBase": -50000,
+  "prioritario": "si"
+}
+
+### 08. Precio de tipo texto y fecha no válida: 400; dos detalles.
+POST {{baseUrl}}/api/turnos
+Content-Type: application/json
+
+{
+  "cliente": "Pedro Pérez",
+  "placa": "DEF456",
+  "vehiculo": "Renault Logan 2020",
+  "servicio": "Diagnóstico",
+  "fechaHora": "mañana",
+  "precioBase": "0"
+}
+
+### 09. JSON roto: 400 con respuesta JSON.
+POST {{baseUrl}}/api/turnos
+Content-Type: application/json
+
+{"cliente": "Pedro Pérez",
+
+### 10. Sin cuerpo: 400.
+POST {{baseUrl}}/api/turnos
+Content-Type: application/json
+
+### 11. Ruta inexistente: 404 con ruta en la respuesta.
+GET {{baseUrl}}/ruta-inexistente
+
+### 12. Confirmación final: 200; cuatro turnos si se ejecutaron los casos anteriores una vez.
+GET {{baseUrl}}/api/turnos
+
+### 13. Arreglo como cuerpo: 400.
+POST {{baseUrl}}/api/turnos
+Content-Type: application/json
+
+[]
+
+### 14. Objeto vacío: 400; los seis campos obligatorios.
+POST {{baseUrl}}/api/turnos
+Content-Type: application/json
+
+{}
+
+### 15. Campos vacíos, nulos y con tipos incorrectos: 400; siete detalles.
+POST {{baseUrl}}/api/turnos
+Content-Type: application/json
+
+{
+  "cliente": "   ",
+  "placa": null,
+  "vehiculo": 2020,
+  "servicio": false,
+  "fechaHora": [],
+  "precioBase": null,
+  "prioritario": null
+}
+
+### 16. JSON primitivo null: 400 JSON; lo rechaza express.json() en modo estricto.
+POST {{baseUrl}}/api/turnos
+Content-Type: application/json
+
+null
+
+### 17. JSON primitivo de texto: 400 JSON.
+POST {{baseUrl}}/api/turnos
+Content-Type: application/json
+
+"texto"
+
+### 18. Número no finito después de interpretar JSON: 400.
+POST {{baseUrl}}/api/turnos
+Content-Type: application/json
+
+{
+  "cliente": "Pedro Pérez",
+  "placa": "DEF456",
+  "vehiculo": "Renault Logan 2020",
+  "servicio": "Diagnóstico",
+  "fechaHora": "2026-11-27T08:30",
+  "precioBase": 1e309
+}
+
+### 19. Precio cero: 400; debe ser mayor que cero.
+POST {{baseUrl}}/api/turnos
+Content-Type: application/json
+
+{
+  "cliente": "Pedro Pérez",
+  "placa": "DEF456",
+  "vehiculo": "Renault Logan 2020",
+  "servicio": "Diagnóstico",
+  "fechaHora": "2026-11-27T08:30",
+  "precioBase": 0
+}
+
+### 20. Método no implementado: 404 general.
+DELETE {{baseUrl}}/api/turnos/2
+
+### 21. Id parcialmente numérico: 404.
+GET {{baseUrl}}/api/turnos/2abc
+
+### 22. Id no entero: 404.
+GET {{baseUrl}}/api/turnos/2.5
+
+### 23. URL con codificación inválida: 400 JSON.
+GET {{baseUrl}}/api/turnos/%E0%A4%A
+
+### 24. Redondeo prioritario: 201; totalPagar 146.01.
+POST {{baseUrl}}/api/turnos
+Content-Type: application/json
+
+{
+  "cliente": "Ana López",
+  "placa": " QRS123 ",
+  "vehiculo": "Toyota Corolla 2023",
+  "servicio": "Diagnóstico",
+  "fechaHora": "2026-11-27T15:00",
+  "precioBase": 100.01,
+  "prioritario": true,
+  "id": 999,
+  "totalPagar": 1,
+  "porcentajeRecargo": 0,
+  "creadoEn": "valor del cliente"
+}
