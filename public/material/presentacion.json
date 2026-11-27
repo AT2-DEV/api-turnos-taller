@@ -1,0 +1,106 @@
+{
+  "titulo": "Del formulario al servidor",
+  "diapositivas": [
+    {
+      "titulo": "Del formulario al servidor"
+    },
+    {
+      "titulo": "Qué problema resuelve"
+    },
+    {
+      "titulo": "La arquitectura y sus responsabilidades"
+    },
+    {
+      "titulo": "Un turno exitoso"
+    },
+    {
+      "titulo": "HTTP y JSON"
+    },
+    {
+      "titulo": "Errores en capas distintas"
+    },
+    {
+      "titulo": "Demostración del recorrido"
+    },
+    {
+      "titulo": "Postman: otro cliente de la API"
+    },
+    {
+      "titulo": "Swagger UI: contrato y ejecución"
+    },
+    {
+      "titulo": "Cierre y preguntas"
+    }
+  ],
+  "revision": [
+    "Se corrigió la afirmación de que la aplicación reorganiza la agenda: la prioridad cambia la tarifa.",
+    "Se aclaró que los diagramas agrupan seis estaciones y la interfaz desarrolla siete pasos del mismo flujo.",
+    "Los JSON parciales se identifican como extractos; se quitó la elipsis inválida del ejemplo de creación.",
+    "El id 3 se presenta como ejemplo de un proceso recién iniciado; las demostraciones usan el id real devuelto.",
+    "Se distinguieron los tres errores del ejemplo del formulario de los cuatro de Postman y Swagger.",
+    "Se precisó que el parser genera el error y el middleware de index.js envía la respuesta de JSON mal formado.",
+    "Se sustituyeron las capturas del laboratorio anterior por una guía visual acorde con los paneles por paso.",
+    "Se retiraron del cierre las cifras históricas de pruebas para no presentarlas como evidencia de esta revisión.",
+    "Se añadieron Postman, Swagger y preguntas frecuentes."
+  ],
+  "preguntas": [
+    {
+      "pregunta": "¿Cliente/servidor y arquitectura por capas son lo mismo?",
+      "respuesta": "Son decisiones complementarias. Cliente/servidor separa quién solicita y quién atiende por HTTP. Las capas organizan responsabilidades dentro del backend. Aquí todo el backend corre en un mismo proceso."
+    },
+    {
+      "pregunta": "¿Por qué validar también en el servidor?",
+      "respuesta": "El formulario puede omitirse: Postman o cualquier cliente puede enviar datos diferentes. El controlador protege la entrada y el servicio mantiene la regla. La validación del cliente solo mejora la experiencia."
+    },
+    {
+      "pregunta": "¿Por qué el controlador no calcula el recargo?",
+      "respuesta": "El controlador se ocupa de la entrada y salida HTTP. El cálculo pertenece al negocio, en calcularTotal del servicio, que no depende de req ni res."
+    },
+    {
+      "pregunta": "¿Cuándo cambia un 400 de validación el arreglo o el id?",
+      "respuesta": "Nunca en esta implementación: crear devuelve 400 antes de llamar al servicio, así que no se llega a siguienteId++ ni a turnos.push."
+    },
+    {
+      "pregunta": "¿Dónde se guardan los turnos y qué pasa al reiniciar?",
+      "respuesta": "En turnos[], un arreglo del proceso Node.js. Al reiniciar se pierde lo creado y se vuelven a generar los dos ejemplos. No hay PostgreSQL ni otro motor en este proyecto."
+    },
+    {
+      "pregunta": "¿La prioridad cambia la posición de atención?",
+      "respuesta": "No en el código actual. Solo aplica el recargo del 46 %. La lista conserva el orden de creación y no valida disponibilidad."
+    },
+    {
+      "pregunta": "¿Por qué Swagger no rechaza automáticamente todo dato inválido?",
+      "respuesta": "El contrato describe la API y Swagger UI ayuda a construir solicitudes. La validación efectiva de esta implementación sigue en validarTurno y en express.json; no se añadió un middleware de validación OpenAPI."
+    },
+    {
+      "pregunta": "¿Hace falta CORS?",
+      "respuesta": "El formulario y Swagger UI se sirven desde el mismo origen que la API. No hay otro frontend con origen diferente en este montaje. Postman de escritorio no aplica la política de mismo origen del navegador."
+    },
+    {
+      "pregunta": "¿Un fallo de red demuestra que no se guardó el turno?",
+      "respuesta": "No. Una petición pudo procesarse aunque el cliente no recibiera la respuesta. Por eso la app muestra sin respuesta HTTP y no inventa qué capas del servidor se ejecutaron."
+    },
+    {
+      "pregunta": "¿Qué falta para un entorno productivo?",
+      "respuesta": "Según los requisitos: persistencia, autenticación y autorización, reglas de disponibilidad, observabilidad, pruebas y controles de despliegue. Aquí se demuestra el flujo HTTP y la separación de responsabilidades."
+    }
+  ],
+  "referencias": [
+    {
+      "titulo": "Swagger UI para Express · documentación del proyecto",
+      "url": "https://github.com/scottie1984/swagger-ui-express"
+    },
+    {
+      "titulo": "Postman · importar datos",
+      "url": "https://learning.postman.com/docs/getting-started/importing-and-exporting/importing-data/"
+    },
+    {
+      "titulo": "Postman · pruebas de respuestas",
+      "url": "https://learning.postman.com/docs/tests-and-scripts/write-scripts/test-scripts"
+    },
+    {
+      "titulo": "OpenAPI 3.0.3 · especificación",
+      "url": "https://spec.openapis.org/oas/v3.0.3.html"
+    }
+  ]
+}

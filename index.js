@@ -1,12 +1,21 @@
 // Inicializa Express, monta las rutas y maneja recursos inexistentes y errores de entrada.
 const express = require('express');
+const path = require('node:path');
 const turnosRoutes = require('./routes/turnos.routes');
+const swaggerUi = require('swagger-ui-express');
+const openapi = require('./docs/openapi.json');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
 app.use('/api/turnos', turnosRoutes);
+app.get('/openapi.json', (req, res) => res.json(openapi));
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openapi, {
+  customSiteTitle: 'API de turnos · Swagger',
+  swaggerOptions: { validatorUrl: null, persistAuthorization: false },
+}));
+app.use(express.static(path.join(__dirname, 'public')));
 
 app.use((req, res) => {
   res.status(404).json({

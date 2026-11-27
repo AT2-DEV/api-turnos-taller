@@ -3,6 +3,8 @@
 
 Taller final de Arquitectura Cliente/Servidor — Ingeniería de Software, CIAF.
 API REST con Node.js ≥ 18, Express 4 y CommonJS.
+Incluye una interfaz HTML5 con Bootstrap 5, JavaScript nativo y animaciones GSAP
+para practicar el flujo cliente/servidor desde el navegador.
 
 ## 1. Integrante
 
@@ -89,6 +91,10 @@ api-turnos-taller/
 │   └── turnos.controller.js          # Valida la entrada y asigna respuestas y códigos HTTP.
 ├── services/
 │   └── turnos.service.js             # Reglas, tarifa, ids, arreglo y ejemplos iniciales.
+├── public/
+│   ├── index.html                    # Formulario, agenda y laboratorio HTTP.
+│   ├── styles.css                    # Estilos responsive y estados de la interfaz.
+│   └── app.js                        # fetch, presentación de datos y animaciones GSAP.
 ├── package.json                      # Metadatos, única dependencia y scripts.
 ├── package-lock.json                 # Versiones reproducibles generadas por npm.
 ├── .gitignore                        # Excluye node_modules, .env y logs de npm.
@@ -120,7 +126,10 @@ npm install
 npm start
 ```
 
-Dirección predeterminada: `http://localhost:3000/api/turnos`.
+Interfaz del taller: **http://localhost:3000**.
+API REST: `http://localhost:3000/api/turnos`.
+Abre la dirección del servidor, no el archivo HTML directamente. Express sirve
+la interfaz y la API desde el mismo origen; no se necesita CORS ni otro servidor.
 
 Para desarrollo con reinicio al modificar archivos:
 
@@ -142,8 +151,9 @@ Para volver al puerto predeterminado en esa terminal:
 Remove-Item Env:PORT -ErrorAction SilentlyContinue
 ```
 
-La única dependencia directa es `express`, de la rama 4. El archivo de bloqueo
-registra Express 4.22.3 en esta entrega.
+Las dependencias directas son `express`, de la rama 4, y `swagger-ui-express`
+para la documentación interactiva local. El archivo de bloqueo registra las
+versiones reproducibles.
 
 Durante la verificación, la primera extracción de dependencias en Google Drive
 falló con `EBADF`. Se ejecutó `npm install` en una carpeta temporal local y se
@@ -383,3 +393,183 @@ git status --short
 
 El primer comando no debe mostrar archivos, el segundo debe mostrar la ruta
 ignorada y el tercero debe quedar vacío tras el commit.
+
+## 9. Interfaz y laboratorio para la clase
+
+La carpeta `public` amplía la estructura del taller original para agregar el
+frontend solicitado. No cambia las tres capas de la API ni sus validaciones.
+En `index.js` solo se añadió la importación del módulo nativo `node:path` y el
+middleware `express.static(path.join(__dirname, 'public'))`, después de las rutas
+de la API y antes del 404 general.
+
+| Archivo agregado | Responsabilidad |
+| --- | --- |
+| `public/index.html` | Formulario de creación, tabla de turnos, consulta por id y panel didáctico. |
+| `public/styles.css` | Presentación, colores, adaptación a móvil y estados visuales de las capas. |
+| `public/app.js` | Peticiones con `fetch`, mensajes, representación de respuestas y recorrido con GSAP. |
+
+Bootstrap **5.3.9** y GSAP **3.15.0** se cargan por CDN, con versión fija y
+verificación de integridad. No se agregaron dependencias de npm ni herramientas
+de compilación. El acceso al CDN requiere internet. Se usa el CSS de Bootstrap;
+la interfaz no necesita sus componentes JavaScript ni Popper.
+
+### Cómo utilizarla
+
+1. Ejecuta `npm start` y abre **http://localhost:3000**. La agenda consulta
+   `GET /api/turnos` y muestra los dos ejemplos al iniciar un servidor nuevo.
+2. Completa los campos y pulsa **Crear turno**. El navegador envía
+   `precioBase` como número y `prioritario` como booleano. Si el precio está
+   vacío, envía `null` para que la API lo identifique como obligatorio.
+3. El servidor calcula id, recargo, total y fecha de creación. La pantalla usa
+   esos valores sin recalcular tarifas. Tras el 201, añade el turno a la agenda
+   cargada y limpia el formulario. No realiza otra petición automática que
+   oculte el POST en el panel de la última petición.
+4. Escribe un id y pulsa **Consultar** para mostrar un turno individual.
+   **Actualizar** vuelve a consultar y mostrar la agenda completa del servidor.
+5. Ante un 400, se muestran todos los detalles y se conservan los campos del
+   formulario para corregirlos. Un 404 muestra el mensaje de la API y un estado
+   sin resultados. Un fallo de red muestra **Sin respuesta HTTP**, sin inventar
+   un código del servidor, y permite reintentar.
+6. En **El viaje de tu petición**, observa la última petición, su cuerpo JSON,
+   la respuesta real y su código HTTP. Puedes reproducir el recorrido, avanzar
+   con **Paso siguiente** o seleccionar directamente una capa.
+
+Mientras una petición está en curso se deshabilitan los controles de envío
+para evitar solicitudes simultáneas y duplicados accidentales. Los datos del
+usuario y los errores se insertan como texto, sin interpretar HTML.
+
+El recorrido visual es **explicativo**: representa las responsabilidades de las
+capas usando el resultado de la petición, sin instrumentar ni medir la ejecución
+interna del servidor. Para el 400 del formulario señala que se omite el servicio.
+
+### Animaciones y accesibilidad
+
+GSAP anima la entrada de los paneles, los avisos, la activación de prioridad, el
+turno recién creado y la secuencia de las siete capas. Las animaciones no retrasan
+las peticiones ni participan en los cálculos. Al avanzar manualmente o iniciar
+una nueva petición se detiene el recorrido anterior.
+
+Se respeta `prefers-reduced-motion`: el recorrido sigue disponible paso a paso
+sin animación. Si GSAP no carga, funcionan el formulario, las consultas y el
+recorrido manual. La interfaz incluye etiquetas, estados accesibles, foco
+visible y regiones desplazables para la tabla y el recorrido en pantallas pequeñas.
+
+### Verificación de la integración
+
+Se ejecutaron nuevamente los **25 casos HTTP originales**, todos correctos, y
+se probó la interfaz en Chrome mediante automatización de navegador sobre un
+servidor aislado. Las pruebas no agregaron turnos a la instancia de demostración.
+
+| Comprobación | Resultado |
+| --- | --- |
+| HTML 200, turnos iniciales y carga real de Bootstrap/GSAP desde CDN | Correcto |
+| POST desde el formulario: número, booleano, 201 y total 511000 | Correcto |
+| Recorrido GSAP automático, avance manual y selección de capas | Correcto |
+| Consulta por id con 200 y actualización de la lista completa | Correcto |
+| Consulta inexistente con 404 y mensaje de la API | Correcto |
+| 400 con todos los detalles, conservación del formulario y explicación del servicio omitido | Correcto |
+| Formulario vacío: seis errores obligatorios | Correcto |
+| Contenido HTML del usuario presentado como texto | Correcto |
+| Fallo de red simulado y recuperación sin recargar la página | Correcto |
+| Vista móvil de 390 px sin desbordamiento horizontal de la página | Correcto |
+| Preferencia de movimiento reducido | Correcto |
+| Fallo simulado del CDN de GSAP, con consultas y recorrido manual operativos | Correcto |
+| Sin excepciones JavaScript en la sesión principal | Correcto |
+
+En esta primera integración, Express era la única dependencia. La ampliación
+descrita a continuación agrega Swagger UI. Las rutas de negocio, el controlador
+y el servicio mantienen su implementación.
+
+## 10. Recorrido por paso, presentación y clientes HTTP
+
+La versión actual distingue dos vistas en el laboratorio:
+
+- **Qué ocurre en este paso** cambia ambos paneles al seleccionar una capa o
+  avanzar. Muestra acción, entrada, decisión y resultado según la última operación.
+- **Ver última petición y respuesta reales** conserva el intercambio HTTP ya
+  realizado. Cambiar de paso no vuelve a enviar la petición ni pausa el servidor.
+
+Los fragmentos son una reconstrucción didáctica basada en el código y en la
+respuesta observada, no instrumentación ni logs del backend. Un 400 de validación
+omite el servicio; un error del parser omite rutas, controlador y servicio; un
+404 por id sí consulta el servicio. Sin respuesta JSON no se afirma qué capas del
+servidor se ejecutaron. El resumen HTTP no pretende ser una captura de red completa.
+
+### Presentación
+
+Abre **http://localhost:3000/presentacion.html** o pulsa **Presentación**
+en el inicio. Incluye diez diapositivas, navegación con botones y teclado,
+pantalla completa, preguntas frecuentes y referencias. Las imágenes integradas
+son estáticas; el archivo PowerPoint conserva las animaciones de las diapositivas
+originales que no se sustituyeron.
+
+El PowerPoint revisado está en
+`public/material/Del_formulario_al_servidor_revisada.pptx`. La copia de origen
+permanece intacta. Se corrigieron la afirmación sobre reordenamiento de agenda,
+los JSON parciales y las capturas del laboratorio anterior. Se añadieron Postman
+y Swagger. Los datos en memoria y el alcance académico se explican explícitamente.
+
+### Swagger UI y contrato OpenAPI
+
+- Interfaz: **http://localhost:3000/api-docs/**.
+- Contrato OpenAPI 3.0.3: **http://localhost:3000/openapi.json**.
+- Fuente: `docs/openapi.json`.
+
+Expande una operación, pulsa **Try it out** y **Execute**. La sección
+**Server response** contiene la respuesta real; los ejemplos son ilustrativos.
+El contrato usa el mismo origen, por lo que también funciona si cambias `PORT`.
+Swagger y sus recursos se sirven localmente. La documentación describe la API;
+la validación efectiva sigue en el controlador y en el parser de Express.
+
+### Colección Postman
+
+Descarga **Postman** desde la presentación o importa directamente
+`public/material/turnos.postman_collection.json`.
+
+1. Inicia el servidor y usa Postman de escritorio, o la versión web con un
+   agente local compatible para acceder a `localhost`.
+2. Revisa la variable de colección `baseUrl`, inicialmente `http://localhost:3000`.
+3. Ejecuta las peticiones de **01 a 10** con **Run collection**. La colección
+   registra la cantidad inicial y captura el id de la creación; no supone id 3.
+4. Evita otras creaciones mientras corre la colección: sus pruebas comparan
+   cantidades e ids. Después pulsa **Actualizar** en la agenda para comprobar que
+   el navegador también ve los turnos creados desde Postman.
+
+El formulario inválido produce **tres** detalles. El ejemplo de Postman/Swagger
+agrega `prioritario: "si"` y produce **cuatro**. El JSON roto se envía como texto
+desde Postman; el formulario siempre serializa mediante `JSON.stringify`.
+
+### Comprobaciones de esta ampliación
+
+- `npm test`: **8 pruebas de regresión** del recorrido, incluidas capas omitidas,
+  estado vacío, desconexión y respuesta no JSON.
+- Colección ejecutada con Newman sobre una instancia aislada: **10 peticiones,
+  31 aserciones, sin fallos**.
+- Contrato validado con Swagger Parser: **OpenAPI 3.0.3 válido**.
+- Comprobación del DOM con jsdom y peticiones reales: siete entradas/salidas
+  distintas, intercambio conservado, creación, validación, 404, errores de red,
+  respuesta no JSON y recuperación; también navegación de las diez diapositivas,
+  imágenes y recursos complementarios.
+- PowerPoint abierto y renderizado mediante su conversor nativo; se revisaron
+  las diez diapositivas y se validó la estructura del archivo contra el original.
+
+La revisión interactiva de ventanas se detuvo a petición del usuario mediante
+Escape. Esta ampliación no acredita una nueva revisión visual del navegador en
+pantalla móvil; las pruebas del DOM no comprueban el diseño visual.
+
+Para regenerar el archivo PowerPoint desde el original de ocho diapositivas,
+usa Python con `python-pptx` y ejecuta:
+
+```powershell
+python scripts/preparar-presentacion.py 'C:/Users/aleja/Desktop/Del_formulario_al_servidor.pptx'
+```
+
+Después de regenerarlo, exporta sus diez diapositivas como PNG y actualiza
+`public/material/diapositivas/diapositiva-01.png` a `diapositiva-10.png` para
+mantener la presentación web sincronizada. Este proceso de edición es opcional;
+para ejecutar el proyecto solo necesitas Node.js y sus dependencias de npm.
+
+Referencias: [Swagger UI Express](https://github.com/scottie1984/swagger-ui-express),
+[especificación OpenAPI 3.0.3](https://spec.openapis.org/oas/v3.0.3.html),
+[importación en Postman](https://learning.postman.com/docs/getting-started/importing-and-exporting/importing-data/)
+y [pruebas de respuestas en Postman](https://learning.postman.com/docs/tests-and-scripts/write-scripts/test-scripts).

@@ -1,0 +1,181 @@
+<!doctype html>
+<!-- Presenta la agenda, el formulario y un laboratorio visual para aprender a consumir la API. -->
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Agenda de un taller automotriz y laboratorio práctico de arquitectura cliente/servidor.">
+  <meta name="theme-color" content="#142737">
+  <title>Turnos del taller · Laboratorio cliente/servidor</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23c8f5b5'/%3E%3Ctext x='11' y='29' font-size='27' font-family='sans-serif' fill='%23142737'%3ET%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js" integrity="sha384-XmJ9SoHtVOHoQUcKvFAzVXwdkKo1Ie3bhmSoIAkcdsHGaIrVJIkmozyq0FJeb/Ly" crossorigin="anonymous"></script>
+  <script defer src="/recorrido.js"></script>
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-tool" viewBox="0 0 24 24"><path d="m14.5 6.5 3 3M6.3 17.7l-.1.1M21 3l-5 1-3 4 1 3-9 8a2.1 2.1 0 0 1-3-3l9-8-1-3 4-3 3-1-3 4 3 3z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5M5.2 7a8 8 0 0 1 13-2L20 8M4 16l1.8 3a8 8 0 0 0 13-2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m9 5 11 7-11 7z"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="m5 5 9 7-9 7zM19 5v14"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="container-xxl d-flex align-items-center justify-content-between gap-3">
+      <a href="/" class="brand" aria-label="Turnos del taller, inicio">
+        <span class="brand-mark"><svg class="icon"><use href="#i-tool"/></svg></span>
+        <span>TALLER<span class="brand-divider">/</span><span class="brand-light">turnos</span></span>
+      </a>
+      <div class="d-flex align-items-center gap-4">
+        <span class="course-label d-none d-md-inline">Arquitectura cliente/servidor</span>
+        <span id="estadoConexion" class="api-state" role="status">Conectando con la API</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="contenido" class="container-xxl py-4 py-lg-5">
+    <section class="page-heading reveal d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+      <div>
+        <p class="eyebrow">MECÁNICA GENERAL · AGENDA DE SERVICIOS</p>
+        <h1>El taller, en orden.</h1>
+        <p class="text-secondary mb-0">Gestiona un turno. Sigue su recorrido. Entiende cada capa.</p>
+      </div>
+      <div class="d-flex flex-wrap gap-2"><a class="btn btn-outline-secondary" href="/presentacion.html">Presentación</a><a class="btn btn-outline-secondary" href="/api-docs/">Swagger</a>
+      <a class="btn btn-outline-dark lesson-link" href="#laboratorio"><svg class="icon"><use href="#i-play"/></svg> Ver cómo funciona</a>
+    </section>
+
+    <div id="avisos" class="alert d-none mb-4" role="status" aria-live="polite" tabindex="-1"></div>
+    <noscript><div class="alert alert-warning">Activa JavaScript para crear y consultar turnos desde esta pantalla. La API sigue disponible en /api/turnos.</div></noscript>
+
+    <div class="row g-4 align-items-start">
+      <section class="col-12 col-xl-4 reveal" aria-labelledby="tituloFormulario">
+        <div class="work-card">
+          <div class="card-heading">
+            <span class="section-icon"><svg class="icon"><use href="#i-plus"/></svg></span>
+            <div><h2 id="tituloFormulario">Nuevo turno</h2><p>Cuéntanos quién viene al taller.</p></div>
+          </div>
+          <div class="demo-tools">
+            <span>Prueba con un ejemplo:</span>
+            <div class="d-flex flex-wrap gap-2 mt-2">
+              <button id="ejemploValido" class="btn btn-sm btn-example" type="button" data-peticion>Prioritario · 201</button>
+              <button id="ejemploInvalido" class="btn btn-sm btn-example" type="button" data-peticion>Con errores · 400</button>
+            </div>
+          </div>
+          <form id="formTurno" class="p-4" novalidate>
+            <fieldset id="camposTurno" class="row g-3 m-0 p-0 border-0">
+              <legend class="visually-hidden">Datos del turno</legend>
+              <div class="col-12 px-0 mt-0">
+                <label for="cliente" class="form-label">Cliente <span class="required-mark" aria-hidden="true">*</span></label>
+                <input id="cliente" name="cliente" class="form-control" autocomplete="name" placeholder="Nombre completo" required>
+              </div>
+              <div class="col-12 px-0">
+                <label for="placa" class="form-label">Placa <span class="required-mark" aria-hidden="true">*</span></label>
+                <input id="placa" name="placa" class="form-control plate-input" placeholder="ABC123" autocapitalize="characters" spellcheck="false" required aria-describedby="ayudaPlaca">
+                <div id="ayudaPlaca" class="form-text">El servidor la guarda en mayúsculas y sin espacios al inicio o al final.</div>
+              </div>
+              <div class="col-12 px-0">
+                <label for="vehiculo" class="form-label">Vehículo <span class="required-mark" aria-hidden="true">*</span></label>
+                <input id="vehiculo" name="vehiculo" class="form-control" placeholder="Marca, línea y modelo" required>
+              </div>
+              <div class="col-12 px-0">
+                <label for="servicio" class="form-label">Servicio <span class="required-mark" aria-hidden="true">*</span></label>
+                <input id="servicio" name="servicio" class="form-control" list="servicios" placeholder="Selecciona o escribe un servicio" required>
+                <datalist id="servicios"><option value="Cambio de aceite y filtro"><option value="Revisión de frenos"><option value="Sincronización"><option value="Alineación y balanceo"><option value="Diagnóstico"></datalist>
+              </div>
+              <div class="col-12 px-0">
+                <label for="fechaHora" class="form-label">Fecha y hora <span class="required-mark" aria-hidden="true">*</span></label>
+                <input id="fechaHora" name="fechaHora" type="datetime-local" class="form-control" required>
+              </div>
+              <div class="col-12 px-0">
+                <label for="precioBase" class="form-label">Precio base <span class="required-mark" aria-hidden="true">*</span></label>
+                <div class="input-group"><span class="input-group-text">COP $</span><input id="precioBase" name="precioBase" type="number" step="0.01" class="form-control" placeholder="120000" required inputmode="decimal"></div>
+              </div>
+              <div class="col-12 px-0">
+                <div id="prioridadBox" class="priority-box">
+                  <div class="form-check form-switch mb-0">
+                    <input id="prioritario" name="prioritario" type="checkbox" role="switch" class="form-check-input" aria-describedby="ayudaPrioridad">
+                    <label class="form-check-label fw-semibold" for="prioritario">Atención prioritaria</label>
+                  </div>
+                  <p id="ayudaPrioridad" class="mb-0 mt-2">El servidor aplica un recargo del 46 % al activar esta opción.</p>
+                </div>
+              </div>
+              <div class="col-12 px-0"><button id="guardarTurno" class="btn btn-primary w-100" type="submit" data-peticion><svg class="icon"><use href="#i-plus"/></svg><span class="button-label">Crear turno</span></button></div>
+              <p class="form-footnote px-0 mb-0">* Campos obligatorios. El total se calcula en el servidor.</p>
+            </fieldset>
+          </form>
+        </div>
+      </section>
+
+      <section class="col-12 col-xl-8 reveal" aria-labelledby="tituloAgenda">
+        <div class="work-card agenda-card">
+          <div class="card-heading justify-content-between flex-wrap gap-3">
+            <div><div class="d-flex align-items-center gap-2"><h2 id="tituloAgenda">Agenda de turnos</h2><span id="contadorTurnos" class="count-badge">—</span></div><p id="resumenAgenda" role="status">Consultando los turnos del taller…</p></div>
+            <button id="actualizarTurnos" class="btn btn-outline-secondary btn-sm" type="button" data-peticion><svg class="icon"><use href="#i-refresh"/></svg><span class="button-label">Actualizar</span></button>
+          </div>
+          <form id="formBuscar" class="search-toolbar" novalidate>
+            <fieldset id="camposBusqueda" class="d-flex flex-wrap align-items-center gap-2 border-0 p-0 m-0 w-100">
+              <legend class="visually-hidden">Consultar turno por identificador</legend>
+              <label for="buscarId" class="form-label mb-0 me-auto">¿Buscas un turno?</label>
+              <div class="input-group search-input"><span class="input-group-text">ID</span><input id="buscarId" name="id" type="text" class="form-control" inputmode="numeric" placeholder="Ej. 2 o 99" autocomplete="off" aria-label="Id del turno"><button id="consultarTurno" class="btn btn-dark" type="submit" data-peticion><svg class="icon"><use href="#i-search"/></svg><span class="button-label">Consultar</span></button></div>
+            </fieldset>
+          </form>
+          <div class="table-responsive" tabindex="0" role="region" aria-label="Tabla de turnos, desplazable horizontalmente">
+            <table class="table turnos-table mb-0">
+              <caption class="visually-hidden">Turnos registrados, con cliente, vehículo, servicio, fecha, prioridad, recargo y total en pesos colombianos.</caption>
+              <thead><tr><th scope="col">ID</th><th scope="col">Cliente / vehículo</th><th scope="col">Servicio / fecha</th><th scope="col">Atención</th><th scope="col">Recargo</th><th scope="col" class="text-end">Total a pagar</th></tr></thead>
+              <tbody id="tablaTurnos"><tr><td colspan="6" class="empty-state">Cargando turnos…</td></tr></tbody>
+            </table>
+          </div>
+          <p class="table-scroll-hint d-xl-none">Desliza la tabla horizontalmente para ver todos los datos.</p>
+          <div class="agenda-footer"><span class="memory-label">Datos en memoria</span><span>Al reiniciar el servidor se restauran los dos turnos de ejemplo.</span></div>
+        </div>
+        <aside class="class-tip mt-3"><svg class="icon"><use href="#i-code"/></svg><p class="mb-0"><strong>Aprende probando.</strong> Crea un turno prioritario, consulta su ID y compara el JSON con lo que ves en la tabla.</p></aside>
+        <section id="laboratorio" class="work-card lesson-card mt-3 reveal" aria-labelledby="tituloLaboratorio">
+      <div class="lesson-heading d-flex flex-wrap align-items-start justify-content-between gap-3">
+        <div><p class="eyebrow">MODO CLASE · LABORATORIO HTTP</p><h2 id="tituloLaboratorio">El viaje de tu petición</h2><p class="mb-0 text-secondary">Los datos son reales. El recorrido de las capas es una explicación visual.</p></div>
+        <div class="d-flex flex-wrap gap-2">
+          <button id="reproducirFlujo" class="btn btn-primary btn-sm" type="button"><svg class="icon"><use href="#i-play"/></svg> Reproducir recorrido</button>
+          <button id="siguientePaso" class="btn btn-outline-secondary btn-sm" type="button"><svg class="icon"><use href="#i-next"/></svg> Paso siguiente</button>
+        </div>
+      </div>
+      <div class="flow-scroll" role="region" tabindex="0" aria-label="Recorrido explicativo de siete pasos, desplazable horizontalmente">
+        <div class="flow-track" id="flujoCapas">
+          <button type="button" class="flow-node is-active" data-paso="0" aria-current="step"><span class="flow-dot">1</span><span>Formulario</span></button>
+          <button type="button" class="flow-node" data-paso="1"><span class="flow-dot">2</span><span>Petición HTTP</span></button>
+          <button type="button" class="flow-node" data-paso="2"><span class="flow-dot">3</span><span>Rutas</span></button>
+          <button type="button" class="flow-node" data-paso="3"><span class="flow-dot">4</span><span>Controlador</span></button>
+          <button type="button" class="flow-node" data-paso="4"><span class="flow-dot">5</span><span>Servicio</span></button>
+          <button type="button" class="flow-node" data-paso="5"><span class="flow-dot">6</span><span>Respuesta</span></button>
+          <button type="button" class="flow-node" data-paso="6"><span class="flow-dot">7</span><span>Pantalla</span></button>
+        </div>
+      </div>
+      <div id="explicacionPaso" class="step-explanation" aria-live="polite"><span id="numeroPaso" class="step-counter">Paso 1 de 7</span><div><h3 id="tituloPaso">Todo empieza en el cliente</h3><p id="textoPaso" class="mb-0">Completa el formulario o pulsa un botón de consulta. El navegador prepara los datos que enviará a la API.</p></div></div>
+      <div class="trace-heading d-flex flex-wrap align-items-center justify-content-between gap-2"><h3>Qué ocurre en este paso</h3><span id="estadoPaso" class="http-status" role="status">Preparación</span></div>
+      <p class="trace-description">Reconstrucción didáctica basada en la última operación. Los fragmentos explican el código; no son registros de ejecución del servidor.</p>
+      <div class="row g-3 px-4 pb-4 step-windows">
+        <div class="col-12 col-lg-6"><div class="json-window"><div class="json-heading"><span id="tituloEntrada">CLIENTE · ACCIÓN</span><span>ENTRADA</span></div><pre tabindex="0" aria-label="Entrada del paso seleccionado"><code id="peticionJson">Primero realiza una petición.</code></pre></div></div>
+        <div class="col-12 col-lg-6"><div class="json-window"><div class="json-heading"><span id="tituloSalida">DATOS PREPARADOS</span><span>SALIDA</span></div><pre tabindex="0" aria-label="Salida del paso seleccionado"><code id="respuestaJson">Selecciona Actualizar para comenzar.</code></pre></div></div>
+      </div>
+      <details class="real-exchange">
+        <summary>Ver última petición y respuesta reales <span id="codigoHttp" class="http-status" role="status">Sin petición</span></summary>
+        <p class="trace-description">Este intercambio ya ocurrió. Su contenido se conserva al cambiar de paso. Los encabezados mostrados son un resumen, no una captura completa de red.</p>
+        <div class="row g-3 px-4 pb-4">
+          <div class="col-12 col-lg-6"><div class="json-window"><div class="json-heading"><span>CLIENTE · PETICIÓN REAL</span><span>HTTP</span></div><pre tabindex="0" aria-label="última petición HTTP enviada"><code id="peticionReal">Sin petición.</code></pre></div></div>
+          <div class="col-12 col-lg-6"><div class="json-window"><div class="json-heading"><span>SERVIDOR · RESPUESTA REAL</span><span>JSON</span></div><pre tabindex="0" aria-label="última respuesta recibida"><code id="respuestaReal">Esperando respuesta.</code></pre></div></div>
+        </div>
+      </details>
+      <p id="notaAnimaciones" class="lesson-footnote">Repite el recorrido o selecciona cualquier capa para explicar su responsabilidad.</p>
+        </section>
+      </section>
+    </div>
+    <footer class="page-footer d-flex flex-wrap justify-content-between gap-2 mt-4"><span>Hecho para aprender haciendo.</span><span>Alejandro Taborda Sepúlveda · CIAF · #23</span></footer>
+  </main>
+</body>
+</html>

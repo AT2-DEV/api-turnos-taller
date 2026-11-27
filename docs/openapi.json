@@ -1,0 +1,332 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "API de turnos de taller automotriz",
+    "version": "1.0.0",
+    "description": "Laboratorio cliente/servidor. Node.js + Express 4, rutas, controlador y servicio. N=23: prioridad con recargo del 46 %. Los datos están en memoria y se reinician con el proceso. Swagger UI y Postman son clientes de esta misma API. Ejemplos ilustrativos: id y creadoEn cambian al ejecutar."
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "El mismo servidor que sirve esta documentación"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Turnos",
+      "description": "Crear y consultar turnos; no hay actualización ni eliminación."
+    }
+  ],
+  "paths": {
+    "/api/turnos": {
+      "get": {
+        "tags": [
+          "Turnos"
+        ],
+        "operationId": "listarTurnos",
+        "summary": "Listar todos los turnos",
+        "responses": {
+          "200": {
+            "description": "Lista en orden de creación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Turno"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Turnos"
+        ],
+        "operationId": "crearTurno",
+        "summary": "Crear un turno",
+        "description": "El controlador valida y el servicio calcula id, placa normalizada, recargo, total y creadoEn. Los campos calculados enviados por el cliente se ignoran. No valida disponibilidad de agenda.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NuevoTurno"
+              },
+              "examples": {
+                "prioritario": {
+                  "summary": "201 · base 350000, total 511000",
+                  "value": {
+                    "cliente": "Andrés Ríos",
+                    "placa": "hjk456",
+                    "vehiculo": "Mazda 3 2020",
+                    "servicio": "Sincronización",
+                    "fechaHora": "2026-11-27T09:00",
+                    "precioBase": 350000,
+                    "prioritario": true
+                  }
+                },
+                "normal": {
+                  "summary": "201 · sin recargo",
+                  "value": {
+                    "cliente": "Andrés Ríos",
+                    "placa": "hjk456",
+                    "vehiculo": "Mazda 3 2020",
+                    "servicio": "Sincronización",
+                    "fechaHora": "2026-11-27T09:00",
+                    "precioBase": 90000,
+                    "prioritario": false
+                  }
+                },
+                "invalido": {
+                  "summary": "400 · cuatro detalles (Postman / Swagger)",
+                  "value": {
+                    "cliente": "Pedro Pérez",
+                    "servicio": "Diagnóstico",
+                    "fechaHora": "2026-11-27T08:30",
+                    "precioBase": -50000,
+                    "prioritario": "si"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Turno creado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Turno"
+                },
+                "example": {
+                  "id": 3,
+                  "cliente": "Andrés Ríos",
+                  "placa": "HJK456",
+                  "vehiculo": "Mazda 3 2020",
+                  "servicio": "Sincronización",
+                  "fechaHora": "2026-11-27T09:00",
+                  "precioBase": 350000,
+                  "prioritario": true,
+                  "porcentajeRecargo": 46,
+                  "totalPagar": 511000,
+                  "creadoEn": "2026-11-23T05:00:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida: validación, JSON mal formado u otro error del parser.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "validacion": {
+                    "summary": "Cuatro errores del controlador",
+                    "value": {
+                      "error": "Datos inválidos",
+                      "detalles": [
+                        "El campo \"placa\" es obligatorio",
+                        "El campo \"vehiculo\" es obligatorio",
+                        "El campo \"precioBase\" debe ser mayor que cero",
+                        "El campo \"prioritario\" debe ser true o false"
+                      ]
+                    }
+                  },
+                  "jsonRoto": {
+                    "summary": "El parser se detiene antes de las rutas",
+                    "value": {
+                      "error": "JSON mal formado"
+                    }
+                  },
+                  "solicitud": {
+                    "value": {
+                      "error": "Solicitud inválida"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/turnos/{id}": {
+      "get": {
+        "tags": [
+          "Turnos"
+        ],
+        "operationId": "obtenerTurno",
+        "summary": "Consultar por id",
+        "description": "El controlador convierte el segmento con Number y el servicio compara el id. Los ids no numéricos, fraccionarios o inexistentes responden 404.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Id generado por el servicio. Para el caso 404 usa no-existe.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "2"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Turno encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Turno"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No se encontró el turno.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "No existe un turno con id no-existe"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "NuevoTurno": {
+        "type": "object",
+        "required": [
+          "cliente",
+          "placa",
+          "vehiculo",
+          "servicio",
+          "fechaHora",
+          "precioBase"
+        ],
+        "properties": {
+          "cliente": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Texto no vacío ni compuesto solo por espacios."
+          },
+          "placa": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Se almacena con trim().toUpperCase(). No se valida un patrón específico de matrícula."
+          },
+          "vehiculo": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Texto no vacío ni compuesto solo por espacios."
+          },
+          "servicio": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Texto no vacío ni compuesto solo por espacios."
+          },
+          "fechaHora": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Texto aceptado por Date.parse. Se conserva tal como se recibe; el ejemplo no incluye zona horaria. No se exige fecha futura."
+          },
+          "precioBase": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "description": "Número finito mayor que cero, en COP; no admite texto numérico."
+          },
+          "prioritario": {
+            "type": "boolean",
+            "default": false,
+            "description": "Modifica la tarifa; la lista conserva el orden de creación."
+          }
+        },
+        "additionalProperties": true,
+        "example": {
+          "cliente": "Andrés Ríos",
+          "placa": "hjk456",
+          "vehiculo": "Mazda 3 2020",
+          "servicio": "Sincronización",
+          "fechaHora": "2026-11-27T09:00",
+          "precioBase": 350000,
+          "prioritario": true
+        }
+      },
+      "Turno": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/NuevoTurno"
+          },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "prioritario",
+              "porcentajeRecargo",
+              "totalPagar",
+              "creadoEn"
+            ],
+            "properties": {
+              "id": {
+                "type": "integer",
+                "readOnly": true,
+                "minimum": 1
+              },
+              "porcentajeRecargo": {
+                "type": "number",
+                "enum": [
+                  0,
+                  46
+                ],
+                "readOnly": true
+              },
+              "totalPagar": {
+                "type": "number",
+                "readOnly": true,
+                "description": "Base con recargo si es prioritario, redondeada a dos decimales; en atención normal se conserva la base."
+              },
+              "creadoEn": {
+                "type": "string",
+                "format": "date-time",
+                "readOnly": true
+              }
+            }
+          }
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "detalles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "ruta": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

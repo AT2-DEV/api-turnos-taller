@@ -1,0 +1,454 @@
+{
+  "info": {
+    "name": "Taller · Demostración cliente/servidor",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Ejecutar de 01 a 10 con el servidor iniciado. Cambia baseUrl si usas otro puerto. No enviar peticiones desde otros clientes durante el Runner: las pruebas comparan cantidades e ids. Los datos son ejemplos académicos. Postman es otro cliente HTTP; no se ejecuta dentro del servidor."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "turnoCreadoId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cantidadInicial",
+      "value": "0",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 · Listar y registrar cantidad inicial",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/turnos",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "turnos"
+          ]
+        },
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Respuesta JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "const respuestaTurno = pm.response.json();",
+              "pm.test(\"Lista de turnos\", () => pm.expect(respuestaTurno).to.be.an(\"array\"));",
+              "pm.collectionVariables.set(\"cantidadInicial\", respuestaTurno.length);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 · Consultar turno de ejemplo",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/turnos/2",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "turnos",
+            "2"
+          ]
+        },
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Respuesta JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "const respuestaTurno = pm.response.json();",
+              "pm.test(\"Turno 2 y total correcto\", () => { pm.expect(respuestaTurno.id).to.eql(2); pm.expect(respuestaTurno.totalPagar).to.eql(292000); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 · Crear prioritario",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/turnos",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "turnos"
+          ]
+        },
+        "description": "Anota el id devuelto. No asume que sea 3 si ya se ejecutó la demostración.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"cliente\": \"Andrés Ríos\",\n  \"placa\": \"hjk456\",\n  \"vehiculo\": \"Mazda 3 2020\",\n  \"servicio\": \"Sincronización\",\n  \"fechaHora\": \"2026-11-27T09:00\",\n  \"precioBase\": 350000,\n  \"prioritario\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Respuesta JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "const respuestaTurno = pm.response.json();",
+              "pm.test(\"Regla del 46 % y placa normalizada\", () => { pm.expect(respuestaTurno.totalPagar).to.eql(511000); pm.expect(respuestaTurno.porcentajeRecargo).to.eql(46); pm.expect(respuestaTurno.placa).to.eql(\"HJK456\"); pm.expect(respuestaTurno.id).to.be.a(\"number\"); });",
+              "pm.collectionVariables.set(\"turnoCreadoId\", respuestaTurno.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 · Consultar el turno creado",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/turnos/{{turnoCreadoId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "turnos",
+            "{{turnoCreadoId}}"
+          ]
+        },
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Respuesta JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "const respuestaTurno = pm.response.json();",
+              "pm.test(\"Id recién creado\", () => pm.expect(respuestaTurno.id).to.eql(Number(pm.collectionVariables.get(\"turnoCreadoId\"))));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 · Rechazar cuatro errores",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/turnos",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "turnos"
+          ]
+        },
+        "description": "El formulario usa booleano y produce tres errores con su ejemplo inválido; aquí prioritario=\"si\" agrega el cuarto.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"cliente\": \"Pedro Pérez\",\n  \"servicio\": \"Diagnóstico\",\n  \"fechaHora\": \"2026-11-27T08:30\",\n  \"precioBase\": -50000,\n  \"prioritario\": \"si\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Respuesta JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "const respuestaTurno = pm.response.json();",
+              "pm.test(\"Cuatro detalles de validación\", () => { pm.expect(respuestaTurno.error).to.eql(\"Datos inválidos\"); pm.expect(respuestaTurno.detalles).to.have.lengthOf(4); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 · Confirmar que el inválido no se guardó",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/turnos",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "turnos"
+          ]
+        },
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Respuesta JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "const respuestaTurno = pm.response.json();",
+              "pm.test(\"Solo aumentó por la creación válida\", () => pm.expect(respuestaTurno.length).to.eql(Number(pm.collectionVariables.get(\"cantidadInicial\")) + 1));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 · Consultar un id inexistente",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/turnos/no-existe",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "turnos",
+            "no-existe"
+          ]
+        },
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"Respuesta JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "const respuestaTurno = pm.response.json();",
+              "pm.test(\"Error del controlador\", () => pm.expect(respuestaTurno.error).to.eql(\"No existe un turno con id no-existe\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 · JSON mal formado (antes de las rutas)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/turnos",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "turnos"
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"cliente\":\"x\",",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Respuesta JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "const respuestaTurno = pm.response.json();",
+              "pm.test(\"Error del parser\", () => pm.expect(respuestaTurno.error).to.eql(\"JSON mal formado\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 · Crear normal omitiendo prioridad",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/turnos",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "turnos"
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"cliente\": \"Turno normal de demostración\",\n  \"placa\": \"hjk456\",\n  \"vehiculo\": \"Mazda 3 2020\",\n  \"servicio\": \"Sincronización\",\n  \"fechaHora\": \"2026-11-27T09:00\",\n  \"precioBase\": 90000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Respuesta JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "const respuestaTurno = pm.response.json();",
+              "pm.test(\"Prioridad por defecto y sin recargo\", () => { pm.expect(respuestaTurno.prioritario).to.eql(false); pm.expect(respuestaTurno.porcentajeRecargo).to.eql(0); pm.expect(respuestaTurno.totalPagar).to.eql(90000); });",
+              "pm.test(\"Los errores no consumieron ids\", () => pm.expect(respuestaTurno.id).to.eql(Number(pm.collectionVariables.get(\"turnoCreadoId\")) + 1));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 · Confirmar estado final y disponibilidad",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/turnos",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "turnos"
+          ]
+        },
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Respuesta JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "const respuestaTurno = pm.response.json();",
+              "pm.test(\"Dos creaciones válidas y ningún inválido\", () => pm.expect(respuestaTurno.length).to.eql(Number(pm.collectionVariables.get(\"cantidadInicial\")) + 2));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
